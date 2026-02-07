@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Badges - Student Buddy{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: var(--spacing-2xl);">
+    <h1 class="gradient-text">🎖️ Badges</h1>
+    <p style="color: var(--text-secondary);">Collect badges by completing achievements!</p>
+</div>
+
+{% if badges %}
+<div class="subjects-grid">
+    {% for badge in badges %}
+    <div class="glass-card fade-in {% if badge.pk in earned_ids %}{% else %}{% endif %}"
+        style="animation-delay: {{ forloop.counter0|add:0.1 }}s; text-align: center; {% if badge.pk not in earned_ids %}opacity: 0.5;{% endif %}">
+
+        <div style="font-size: 4rem; margin-bottom: var(--spacing-md);">
+            {{ badge.icon }}
+        </div>
+
+        <h3 style="margin-bottom: var(--spacing-sm);">{{ badge.name }}</h3>
+
+        <span
+            class="badge {% if badge.badge_type == 'platinum' %}badge-info{% elif badge.badge_type == 'gold' %}badge-warning{% elif badge.badge_type == 'silver' %}badge-secondary{% else %}badge-success{% endif %}"
+            style="margin-bottom: var(--spacing-md); display: inline-block;">
+            {{ badge.get_badge_type_display }}
+        </span>
+
+        <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
+            {{ badge.description }}
+        </p>
+
+        {% if badge.pk in earned_ids %}
+        <span class="badge badge-success">✅ Earned!</span>
+        {% else %}
+        <div style="font-size: 0.75rem; color: var(--text-muted);">
+            {% if badge.points_required %}{{ badge.points_required }} points{% endif %}
+            {% if badge.quizzes_required %} • {{ badge.quizzes_required }} quizzes{% endif %}
+            {% if badge.streak_required %} • {{ badge.streak_required }} day streak{% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align: center; padding: var(--spacing-2xl);">
+    <div style="font-size: 4rem; margin-bottom: var(--spacing-lg);">🎖️</div>
+    <h3 style="margin-bottom: var(--spacing-md);">No Badges Yet</h3>
+    <p style="color: var(--text-secondary);">Badges will be added soon!</p>
+</div>
+{% endif %}
+{% endblock %}

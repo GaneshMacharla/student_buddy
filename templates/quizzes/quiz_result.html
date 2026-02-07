@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Quiz Results - Student Buddy{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; text-align: center;">
+    <!-- Result Header -->
+    <div class="glass-card" style="margin-bottom: var(--spacing-xl); padding: var(--spacing-2xl);">
+        <div style="font-size: 5rem; margin-bottom: var(--spacing-lg);">
+            {% if attempt.passed %}🎉{% else %}💪{% endif %}
+        </div>
+
+        <h1 class="gradient-text" style="margin-bottom: var(--spacing-md);">
+            {% if attempt.passed %}Congratulations!{% else %}Keep Practicing!{% endif %}
+        </h1>
+
+        <p style="color: var(--text-secondary); margin-bottom: var(--spacing-xl);">
+            {{ attempt.quiz.title }}
+        </p>
+
+        <!-- Score Circle -->
+        <div
+            style="display: inline-block; width: 150px; height: 150px; border-radius: 50%; background: {% if attempt.passed %}linear-gradient(135deg, #10b981, #059669){% else %}linear-gradient(135deg, #ef4444, #dc2626){% endif %}; display: flex; align-items: center; justify-content: center; margin-bottom: var(--spacing-xl);">
+            <div
+                style="width: 130px; height: 130px; border-radius: 50%; background: var(--bg-primary); display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div style="font-size: 2.5rem; font-weight: 700;">{{ attempt.accuracy }}%</div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Score</div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div
+            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-lg); margin-bottom: var(--spacing-xl);">
+            <div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">{{ attempt.correct_answers }}
+                </div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Correct</div>
+            </div>
+            <div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">{{
+                    attempt.total_questions|add:"-"|add:attempt.correct_answers }}</div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Wrong</div>
+            </div>
+            <div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--info);">{{
+                    attempt.time_taken|floatformat:0 }}s</div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Time Taken</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: var(--spacing-md); justify-content: center;">
+            <a href="{% url 'quizzes:quiz_detail' attempt.quiz.pk %}" class="btn btn-primary">
+                🔄 Try Again
+            </a>
+            <a href="{% url 'quizzes:quiz_list' %}" class="btn btn-secondary">
+                📝 More Quizzes
+            </a>
+        </div>
+    </div>
+
+    <!-- Answers Review -->
+    <div style="text-align: left;">
+        <h2 style="margin-bottom: var(--spacing-lg);">📋 Review Answers</h2>
+
+        {% for response in responses %}
+        <div class="quiz-question"
+            style="border-left: 4px solid {% if response.is_correct %}var(--success){% else %}var(--danger){% endif %};">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
+                <span class="badge badge-info">Question {{ forloop.counter }}</span>
+                <span class="badge {% if response.is_correct %}badge-success{% else %}badge-danger{% endif %}">
+                    {% if response.is_correct %}✅ Correct{% else %}❌ Incorrect{% endif %}
+                </span>
+            </div>
+
+            <p class="question-text">{{ response.question.text }}</p>
+
+            {% if response.selected_choice %}
+            <div style="margin-top: var(--spacing-md);">
+                <div style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-xs);">Your
+                    answer:</div>
+                <div class="quiz-option {% if response.is_correct %}correct{% else %}incorrect{% endif %}"
+                    style="cursor: default;">
+                    {{ response.selected_choice.text }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if not response.is_correct and response.question.explanation %}
+            <div class="alert alert-info" style="margin-top: var(--spacing-md);">
+                💡 {{ response.question.explanation }}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

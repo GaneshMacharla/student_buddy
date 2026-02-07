@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Register - Student Buddy{% endblock %}
+
+{% block auth_content %}
+<div class="auth-container">
+    <div class="auth-card fade-in">
+        <div class="auth-header">
+            <div class="logo"
+                style="justify-content: center; border: none; padding-bottom: 0; margin-bottom: var(--spacing-lg);">
+                <div class="logo-icon" style="width: 64px; height: 64px; font-size: 2rem;">🎓</div>
+            </div>
+            <h1 class="auth-title gradient-text">Join Student Buddy</h1>
+            <p class="auth-subtitle">Start your strategic learning journey today</p>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error">
+            {% for error in form.non_field_errors %}
+            {{ error }}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label" for="id_username">Username</label>
+                <input type="text" name="username" id="id_username" class="form-input" placeholder="Choose a username"
+                    required autofocus value="{{ form.username.value|default:'' }}">
+                {% if form.username.errors %}
+                <p style="color: var(--danger); font-size: 0.875rem; margin-top: 0.5rem;">
+                    {{ form.username.errors.0 }}
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_email">Email</label>
+                <input type="email" name="email" id="id_email" class="form-input" placeholder="your@email.com" required
+                    value="{{ form.email.value|default:'' }}">
+                {% if form.email.errors %}
+                <p style="color: var(--danger); font-size: 0.875rem; margin-top: 0.5rem;">
+                    {{ form.email.errors.0 }}
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">I am a...</label>
+                <div style="display: flex; gap: var(--spacing-md);">
+                    <label class="quiz-option" style="flex: 1; cursor: pointer;">
+                        <input type="radio" name="role" value="student" checked style="display: none;">
+                        <span style="font-size: 1.5rem;">👨‍🎓</span>
+                        <span>Student</span>
+                    </label>
+                    <label class="quiz-option" style="flex: 1; cursor: pointer;">
+                        <input type="radio" name="role" value="professor" style="display: none;">
+                        <span style="font-size: 1.5rem;">👨‍🏫</span>
+                        <span>Professor</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_password1">Password</label>
+                <input type="password" name="password1" id="id_password1" class="form-input"
+                    placeholder="Create a strong password" required>
+                {% if form.password1.errors %}
+                <p style="color: var(--danger); font-size: 0.875rem; margin-top: 0.5rem;">
+                    {{ form.password1.errors.0 }}
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_password2">Confirm Password</label>
+                <input type="password" name="password2" id="id_password2" class="form-input"
+                    placeholder="Confirm your password" required>
+                {% if form.password2.errors %}
+                <p style="color: var(--danger); font-size: 0.875rem; margin-top: 0.5rem;">
+                    {{ form.password2.errors.0 }}
+                </p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--spacing-lg);">
+                🎉 Create Account
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: var(--spacing-xl); color: var(--text-secondary);">
+            Already have an account?
+            <a href="{% url 'accounts:login' %}" style="font-weight: 600;">Sign in</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Role selection toggle
+    document.querySelectorAll('.quiz-option').forEach(option => {
+        option.addEventListener('click', () => {
+            document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+            option.classList.add('selected');
+            option.querySelector('input[type="radio"]').checked = true;
+        });
+    });
+    // Auto-select first option
+    document.querySelector('.quiz-option').classList.add('selected');
+</script>
+{% endblock auth_content %}

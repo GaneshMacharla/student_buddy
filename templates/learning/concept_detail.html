@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}{{ concept.name }} - Student Buddy{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div style="margin-bottom: var(--spacing-lg); color: var(--text-secondary);">
+    <a href="{% url 'learning:dashboard' %}">Dashboard</a> /
+    <a href="{% url 'learning:subject_detail' concept.unit.subject.pk %}">{{ concept.unit.subject.name }}</a> /
+    <a href="{% url 'learning:unit_detail' concept.unit.pk %}">Unit {{ concept.unit.number }}</a> /
+    <span style="color: var(--text-primary);">{{ concept.name }}</span>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 300px; gap: var(--spacing-xl); align-items: start;">
+    <!-- Main Content -->
+    <div>
+        <div style="margin-bottom: var(--spacing-xl);">
+            <div style="display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-md);">
+                <h1 class="gradient-text" style="margin: 0;">{{ concept.name }}</h1>
+                <span
+                    class="badge {% if concept.importance == 'high' %}badge-danger{% elif concept.importance == 'medium' %}badge-warning{% else %}badge-success{% endif %}">
+                    {{ concept.get_importance_display }}
+                </span>
+            </div>
+            <div style="color: var(--text-secondary);">
+                ⏱️ Estimated: {{ concept.estimated_time }} minutes
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="glass-card" style="margin-bottom: var(--spacing-lg);">
+            <h3 style="margin-bottom: var(--spacing-md);">📝 Summary</h3>
+            <p style="line-height: 1.8;">{{ concept.summary }}</p>
+        </div>
+
+        <!-- Detailed Notes -->
+        {% if concept.detailed_notes %}
+        <div class="glass-card" style="margin-bottom: var(--spacing-lg);">
+            <h3 style="margin-bottom: var(--spacing-md);">📖 Detailed Notes</h3>
+            <div style="line-height: 1.8; white-space: pre-wrap;">{{ concept.detailed_notes }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Key Points -->
+        {% if concept.key_points %}
+        <div class="glass-card" style="margin-bottom: var(--spacing-lg);">
+            <h3 style="margin-bottom: var(--spacing-md);">⭐ Key Points</h3>
+            <div style="line-height: 1.8; white-space: pre-wrap;">{{ concept.key_points }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Formulas -->
+        {% if concept.formulas %}
+        <div class="glass-card" style="margin-bottom: var(--spacing-lg); background: rgba(99, 102, 241, 0.1);">
+            <h3 style="margin-bottom: var(--spacing-md);">🔢 Important Formulas</h3>
+            <div style="font-family: monospace; line-height: 2; white-space: pre-wrap;">{{ concept.formulas }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Tips -->
+        {% if concept.tips %}
+        <div class="glass-card" style="margin-bottom: var(--spacing-lg); background: rgba(245, 158, 11, 0.1);">
+            <h3 style="margin-bottom: var(--spacing-md);">💡 Exam Tips</h3>
+            <div style="line-height: 1.8; white-space: pre-wrap;">{{ concept.tips }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div style="position: sticky; top: var(--spacing-xl);">
+        <!-- Progress Card -->
+        <div class="glass-card" style="margin-bottom: var(--spacing-lg); text-align: center;">
+            <h3 style="margin-bottom: var(--spacing-lg);">Your Progress</h3>
+
+            <div style="font-size: 4rem; margin-bottom: var(--spacing-md);">
+                {% if progress.status == 'completed' %}✅
+                {% elif progress.status == 'in_progress' %}📖
+                {% elif progress.status == 'needs_revision' %}🔄
+                {% else %}📋{% endif %}
+            </div>
+
+            <div style="font-weight: 600; margin-bottom: var(--spacing-lg);">
+                {{ progress.get_status_display }}
+            </div>
+
+            {% if progress.status != 'completed' %}
+            <a href="{% url 'learning:mark_complete' concept.pk %}" class="btn btn-success"
+                style="width: 100%; margin-bottom: var(--spacing-sm);">
+                ✅ Mark as Complete
+            </a>
+            {% endif %}
+
+            {% if progress.status != 'needs_revision' %}
+            <a href="{% url 'learning:mark_revision' concept.pk %}" class="btn btn-secondary" style="width: 100%;">
+                🔄 Needs Revision
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Related Concepts -->
+        {% if related_concepts %}
+        <div class="glass-card">
+            <h3 style="margin-bottom: var(--spacing-md);">📚 Related Concepts</h3>
+            {% for related in related_concepts %}
+            <a href="{% url 'learning:concept_detail' related.pk %}"
+                style="display: block; padding: var(--spacing-sm) 0; color: var(--text-secondary); border-bottom: 1px solid var(--glass-border);">
+                {{ related.name }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

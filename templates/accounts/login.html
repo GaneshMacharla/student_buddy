@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Login - Student Buddy{% endblock %}
+
+{% block auth_content %}
+<div class="auth-container">
+    <div class="auth-card fade-in">
+        <div class="auth-header">
+            <div class="logo"
+                style="justify-content: center; border: none; padding-bottom: 0; margin-bottom: var(--spacing-lg);">
+                <div class="logo-icon" style="width: 64px; height: 64px; font-size: 2rem;">🎓</div>
+            </div>
+            <h1 class="auth-title gradient-text">Welcome Back!</h1>
+            <p class="auth-subtitle">Sign in to continue your learning journey</p>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error">
+            {% for error in form.non_field_errors %}
+            {{ error }}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label" for="id_username">Username</label>
+                <input type="text" name="username" id="id_username" class="form-input" placeholder="Enter your username"
+                    required autofocus value="{{ form.username.value|default:'' }}">
+                {% if form.username.errors %}
+                <p style="color: var(--danger); font-size: 0.875rem; margin-top: 0.5rem;">
+                    {{ form.username.errors.0 }}
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_password">Password</label>
+                <input type="password" name="password" id="id_password" class="form-input"
+                    placeholder="Enter your password" required>
+                {% if form.password.errors %}
+                <p style="color: var(--danger); font-size: 0.875rem; margin-top: 0.5rem;">
+                    {{ form.password.errors.0 }}
+                </p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--spacing-lg);">
+                🚀 Sign In
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: var(--spacing-xl); color: var(--text-secondary);">
+            Don't have an account?
+            <a href="{% url 'accounts:register' %}" style="font-weight: 600;">Sign up</a>
+        </div>
+    </div>
+</div>
+{% endblock auth_content %}

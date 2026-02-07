@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}{{ subject.name }} - Student Buddy{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div style="margin-bottom: var(--spacing-lg); color: var(--text-secondary);">
+    <a href="{% url 'learning:dashboard' %}">Dashboard</a> /
+    <a href="{% url 'learning:semester_detail' subject.semester.pk %}">{{ subject.semester.name }}</a> /
+    <span style="color: var(--text-primary);">{{ subject.name }}</span>
+</div>
+
+<div
+    style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--spacing-2xl); flex-wrap: wrap; gap: var(--spacing-lg);">
+    <div>
+        <h1 class="gradient-text">{{ subject.name }}</h1>
+        {% if subject.code %}
+        <span class="badge badge-info">{{ subject.code }}</span>
+        {% endif %}
+        <p style="color: var(--text-secondary); margin-top: var(--spacing-sm);">
+            {{ subject.description|default:"No description available" }}
+        </p>
+    </div>
+
+    <div class="glass-card" style="min-width: 200px; text-align: center;">
+        <div
+            style="font-size: 2rem; font-weight: 700; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            {{ subject_progress }}%
+        </div>
+        <div style="color: var(--text-secondary); font-size: 0.875rem;">Completed</div>
+        <div class="progress-bar" style="margin-top: var(--spacing-md);">
+            <div class="progress-fill" style="width: {{ subject_progress }}%;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Units -->
+<h2 style="margin-bottom: var(--spacing-lg);">📖 Units</h2>
+
+{% if units %}
+<div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+    {% for unit in units %}
+    <a href="{% url 'learning:unit_detail' unit.pk %}" class="glass-card fade-in"
+        style="animation-delay: {{ forloop.counter0|add:0.1 }}s; text-decoration: none; color: inherit; display: flex; align-items: center; gap: var(--spacing-xl);">
+        <div
+            style="width: 60px; height: 60px; background: var(--accent-gradient); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; color: white;">
+            {{ unit.number }}
+        </div>
+        <div style="flex: 1;">
+            <h3 style="margin-bottom: var(--spacing-xs);">{{ unit.name }}</h3>
+            <div style="color: var(--text-secondary); font-size: 0.875rem;">
+                📝 {{ unit.concept_count }} Concepts
+                {% if unit.learning_objectives %}
+                • {{ unit.learning_objectives|truncatewords:10 }}
+                {% endif %}
+            </div>
+        </div>
+        <div style="font-size: 1.5rem; color: var(--text-muted);">→</div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align: center; padding: var(--spacing-2xl);">
+    <div style="font-size: 4rem; margin-bottom: var(--spacing-lg);">📖</div>
+    <h3 style="margin-bottom: var(--spacing-md);">No Units Yet</h3>
+    <p style="color: var(--text-secondary);">Units will appear here once added.</p>
+</div>
+{% endif %}
+{% endblock %}

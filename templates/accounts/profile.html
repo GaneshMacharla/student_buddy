@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Profile - Student Buddy{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px;">
+    <h1 class="gradient-text" style="margin-bottom: var(--spacing-xl);">👤 Profile Settings</h1>
+
+    <div class="glass-card">
+        <div
+            style="display: flex; align-items: center; gap: var(--spacing-xl); margin-bottom: var(--spacing-xl); padding-bottom: var(--spacing-xl); border-bottom: 1px solid var(--glass-border);">
+            <div class="avatar avatar-lg">{{ user.username|first|upper }}</div>
+            <div>
+                <h2 style="margin-bottom: var(--spacing-xs);">{{ user.username }}</h2>
+                <span class="badge badge-info">{{ user.get_role_display }}</span>
+            </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label" for="id_first_name">First Name</label>
+                <input type="text" name="first_name" id="id_first_name" class="form-input"
+                    value="{{ form.first_name.value|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_last_name">Last Name</label>
+                <input type="text" name="last_name" id="id_last_name" class="form-input"
+                    value="{{ form.last_name.value|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_email">Email</label>
+                <input type="email" name="email" id="id_email" class="form-input"
+                    value="{{ form.email.value|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_bio">Bio</label>
+                <textarea name="bio" id="id_bio" class="form-input" rows="3"
+                    placeholder="Tell us about yourself...">{{ form.bio.value|default:'' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                💾 Save Changes
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

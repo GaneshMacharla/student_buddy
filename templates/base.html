@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Student Buddy - Your intelligent academic companion for strategic semester preparation">
+    <title>{% block title %}Student Buddy{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    {% if user.is_authenticated %}
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon">🎓</div>
+                <div class="logo-text">Student Buddy</div>
+            </div>
+
+            <ul class="nav-menu">
+                <li>
+                    <a href="{% url 'learning:dashboard' %}"
+                        class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                        <span class="nav-icon">🏠</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'quizzes:quiz_list' %}"
+                        class="nav-item {% if 'quizzes' in request.path %}active{% endif %}">
+                        <span class="nav-icon">📝</span>
+                        <span>Quizzes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'analytics:dashboard' %}"
+                        class="nav-item {% if 'analytics' in request.path and 'leaderboard' not in request.path %}active{% endif %}">
+                        <span class="nav-icon">📊</span>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'analytics:leaderboard' %}"
+                        class="nav-item {% if 'leaderboard' in request.path %}active{% endif %}">
+                        <span class="nav-icon">🏆</span>
+                        <span>Leaderboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'gamification:badge_list' %}"
+                        class="nav-item {% if 'badges' in request.path %}active{% endif %}">
+                        <span class="nav-icon">🎖️</span>
+                        <span>Badges</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'accounts:profile' %}"
+                        class="nav-item {% if 'profile' in request.path %}active{% endif %}">
+                        <span class="nav-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- User Section at Bottom -->
+            <div style="margin-top: auto; padding-top: var(--spacing-xl); border-top: 1px solid var(--glass-border);">
+                <div
+                    style="display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-md);">
+                    <div class="avatar">{{ user.username|first|upper }}</div>
+                    <div>
+                        <div style="font-weight: 600;">{{ user.username }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                            {{ user.get_role_display }}
+                        </div>
+                    </div>
+                </div>
+                <a href="{% url 'accounts:logout' %}" class="btn btn-secondary" style="width: 100%;">
+                    🚪 Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Messages -->
+            {% if messages %}
+            <div class="messages" style="margin-bottom: var(--spacing-lg);">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} fade-in">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% endif %}
+
+    {% block auth_content %}{% endblock %}
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="menuToggle"
+        style="display: none; position: fixed; bottom: 20px; right: 20px; z-index: 200; width: 56px; height: 56px; border-radius: 50%; background: var(--accent-gradient); border: none; color: white; font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);">
+        ☰
+    </button>
+
+    <script>
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+
+        if (window.innerWidth <= 768) {
+            menuToggle.style.display = 'flex';
+            menuToggle.style.alignItems = 'center';
+            menuToggle.style.justifyContent = 'center';
+        }
+
+        menuToggle?.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth <= 768) {
+                menuToggle.style.display = 'flex';
+                menuToggle.style.alignItems = 'center';
+                menuToggle.style.justifyContent = 'center';
+            } else {
+                menuToggle.style.display = 'none';
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

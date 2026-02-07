@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}{{ quiz.title }} - Student Buddy{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <a href="{% url 'quizzes:quiz_list' %}"
+        style="color: var(--text-secondary); display: inline-block; margin-bottom: var(--spacing-lg);">
+        ← Back to Quizzes
+    </a>
+
+    <div class="glass-card" style="text-align: center; padding: var(--spacing-2xl);">
+        <div style="font-size: 4rem; margin-bottom: var(--spacing-lg);">📝</div>
+
+        <h1 class="gradient-text" style="margin-bottom: var(--spacing-sm);">{{ quiz.title }}</h1>
+
+        <div
+            style="display: flex; justify-content: center; gap: var(--spacing-lg); color: var(--text-secondary); margin-bottom: var(--spacing-xl);">
+            <span>📚 {{ quiz.unit.name }}</span>
+            <span>📖 {{ quiz.unit.subject.name }}</span>
+        </div>
+
+        {% if quiz.description %}
+        <p style="color: var(--text-secondary); margin-bottom: var(--spacing-xl);">{{ quiz.description }}</p>
+        {% endif %}
+
+        <div
+            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-lg); margin-bottom: var(--spacing-2xl);">
+            <div class="stat-card" style="padding: var(--spacing-lg);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--accent-primary);">{{ quiz.question_count }}
+                </div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Questions</div>
+            </div>
+            <div class="stat-card" style="padding: var(--spacing-lg);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">{{ quiz.time_limit }}</div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Minutes</div>
+            </div>
+            <div class="stat-card" style="padding: var(--spacing-lg);">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--success);">{{ quiz.passing_score }}%</div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">To Pass</div>
+            </div>
+        </div>
+
+        {% if in_progress %}
+        <div class="alert alert-info" style="margin-bottom: var(--spacing-lg);">
+            ⚠️ You have an in-progress attempt. Continuing will resume where you left off.
+        </div>
+        <a href="{% url 'quizzes:take_quiz' in_progress.pk %}" class="btn btn-primary"
+            style="font-size: 1.125rem; padding: var(--spacing-lg) var(--spacing-2xl);">
+            🔄 Continue Quiz
+        </a>
+        {% else %}
+        <a href="{% url 'quizzes:start_quiz' quiz.pk %}" class="btn btn-primary"
+            style="font-size: 1.125rem; padding: var(--spacing-lg) var(--spacing-2xl);">
+            🚀 Start Quiz
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Previous Attempts -->
+    {% if attempts %}
+    <div style="margin-top: var(--spacing-2xl);">
+        <h2 style="margin-bottom: var(--spacing-lg);">📊 Previous Attempts</h2>
+        {% for attempt in attempts %}
+        <div class="glass-card"
+            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-md);">
+            <div>
+                <div style="font-weight: 600;">{{ attempt.completed_at|date:"M d, Y - H:i" }}</div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">
+                    {{ attempt.correct_answers }}/{{ attempt.total_questions }} correct
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div
+                    style="font-size: 1.5rem; font-weight: 700; {% if attempt.passed %}color: var(--success){% else %}color: var(--danger){% endif %}">
+                    {{ attempt.accuracy }}%
+                </div>
+                <span class="badge {% if attempt.passed %}badge-success{% else %}badge-danger{% endif %}">
+                    {% if attempt.passed %}Passed{% else %}Failed{% endif %}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

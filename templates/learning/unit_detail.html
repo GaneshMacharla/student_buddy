@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ unit.name }} - Student Buddy{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div style="margin-bottom: var(--spacing-lg); color: var(--text-secondary);">
+    <a href="{% url 'learning:dashboard' %}">Dashboard</a> /
+    <a href="{% url 'learning:semester_detail' unit.subject.semester.pk %}">{{ unit.subject.semester.name }}</a> /
+    <a href="{% url 'learning:subject_detail' unit.subject.pk %}">{{ unit.subject.name }}</a> /
+    <span style="color: var(--text-primary);">Unit {{ unit.number }}</span>
+</div>
+
+<div style="margin-bottom: var(--spacing-2xl);">
+    <div style="display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-md);">
+        <div
+            style="width: 56px; height: 56px; background: var(--accent-gradient); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; color: white;">
+            {{ unit.number }}
+        </div>
+        <h1 class="gradient-text" style="margin: 0;">{{ unit.name }}</h1>
+    </div>
+    {% if unit.learning_objectives %}
+    <p style="color: var(--text-secondary);">{{ unit.learning_objectives }}</p>
+    {% endif %}
+</div>
+
+<!-- Concepts -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+    <h2>📝 Concepts</h2>
+    {% if unit.quizzes.exists %}
+    <a href="{% url 'quizzes:quiz_list' %}" class="btn btn-primary">
+        📝 Take Unit Quiz
+    </a>
+    {% endif %}
+</div>
+
+{% if concepts_with_progress %}
+<div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+    {% for item in concepts_with_progress %}
+    <a href="{% url 'learning:concept_detail' item.concept.pk %}" class="glass-card fade-in"
+        style="animation-delay: {{ forloop.counter0|add:0.05 }}s; text-decoration: none; color: inherit; display: flex; align-items: center; gap: var(--spacing-lg);">
+        <div style="font-size: 1.5rem;">
+            {% if item.progress.status == 'completed' %}✅
+            {% elif item.progress.status == 'in_progress' %}📖
+            {% elif item.progress.status == 'needs_revision' %}🔄
+            {% else %}📋{% endif %}
+        </div>
+        <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-xs);">
+                <h3 style="margin: 0;">{{ item.concept.name }}</h3>
+                <span
+                    class="badge {% if item.concept.importance == 'high' %}badge-danger{% elif item.concept.importance == 'medium' %}badge-warning{% else %}badge-success{% endif %}">
+                    {{ item.concept.get_importance_display }}
+                </span>
+            </div>
+            <div style="color: var(--text-secondary); font-size: 0.875rem;">
+                ⏱️ {{ item.concept.estimated_time }} mins
+                {% if item.progress %}
+                • {{ item.progress.get_status_display }}
+                {% endif %}
+            </div>
+        </div>
+        <div style="font-size: 1.5rem; color: var(--text-muted);">→</div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align: center; padding: var(--spacing-2xl);">
+    <div style="font-size: 4rem; margin-bottom: var(--spacing-lg);">📝</div>
+    <h3 style="margin-bottom: var(--spacing-md);">No Concepts Yet</h3>
+    <p style="color: var(--text-secondary);">Concepts will appear here once added.</p>
+</div>
+{% endif %}
+{% endblock %}

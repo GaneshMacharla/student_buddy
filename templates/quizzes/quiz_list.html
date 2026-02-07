@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Quizzes - Student Buddy{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: var(--spacing-2xl);">
+    <h1 class="gradient-text">📝 Available Quizzes</h1>
+    <p style="color: var(--text-secondary);">Test your knowledge and earn points!</p>
+</div>
+
+{% if quizzes %}
+<div class="subjects-grid">
+    {% for quiz in quizzes %}
+    <div class="glass-card fade-in" style="animation-delay: {{ forloop.counter0|add:0.1 }}s;">
+        <div
+            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-md);">
+            <span class="badge badge-info">{{ quiz.unit.subject.name }}</span>
+            <span style="color: var(--text-secondary); font-size: 0.875rem;">
+                ⏱️ {{ quiz.time_limit }} min
+            </span>
+        </div>
+
+        <h3 style="margin-bottom: var(--spacing-sm);">{{ quiz.title }}</h3>
+        <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
+            {{ quiz.description|default:"Test your understanding of "|add:quiz.unit.name }}
+        </p>
+
+        <div
+            style="display: flex; gap: var(--spacing-lg); color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-lg);">
+            <span>📝 {{ quiz.question_count }} Questions</span>
+            <span>🎯 {{ quiz.passing_score }}% to pass</span>
+        </div>
+
+        {% if quiz.pk in user_attempts %}
+        <div
+            style="background: var(--bg-tertiary); border-radius: var(--radius-md); padding: var(--spacing-md); margin-bottom: var(--spacing-md);">
+            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: var(--spacing-xs);">
+                ✅ You have attempted this quiz
+            </div>
+        </div>
+        {% endif %}
+
+        <a href="{% url 'quizzes:quiz_detail' quiz.pk %}" class="btn btn-primary" style="width: 100%;">
+            🚀 Start Quiz
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align: center; padding: var(--spacing-2xl);">
+    <div style="font-size: 4rem; margin-bottom: var(--spacing-lg);">📝</div>
+    <h3 style="margin-bottom: var(--spacing-md);">No Quizzes Available</h3>
+    <p style="color: var(--text-secondary);">
+        Quizzes will appear here once your professors create them.
+    </p>
+</div>
+{% endif %}
+{% endblock %}

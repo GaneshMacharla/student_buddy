@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard - Student Buddy{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: var(--spacing-2xl);">
+    <h1 class="gradient-text">🏆 Leaderboard</h1>
+    <p style="color: var(--text-secondary);">See how you rank among your peers!</p>
+</div>
+
+<!-- Your Rank -->
+<div class="glass-card" style="text-align: center; margin-bottom: var(--spacing-xl); padding: var(--spacing-xl);">
+    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: var(--spacing-sm);">Your Current Rank
+    </div>
+    <div
+        style="font-size: 4rem; font-weight: 800; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        #{{ user_rank }}
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: var(--spacing-xl);">
+    <!-- Top by Points -->
+    <div>
+        <h2 style="margin-bottom: var(--spacing-lg);">⭐ Top by Points</h2>
+        {% if top_by_points %}
+        {% for points in top_by_points %}
+        <div class="leaderboard-item fade-in" style="animation-delay: {{ forloop.counter0|add:0.05 }}s;">
+            <div
+                class="rank {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %}">
+                {% if forloop.counter == 1 %}🥇
+                {% elif forloop.counter == 2 %}🥈
+                {% elif forloop.counter == 3 %}🥉
+                {% else %}{{ forloop.counter }}{% endif %}
+            </div>
+            <div class="avatar">{{ points.user.username|first|upper }}</div>
+            <div class="leaderboard-info">
+                <div class="leaderboard-name">{{ points.user.username }}</div>
+                <div class="leaderboard-stats">{{ points.user.get_role_display }}</div>
+            </div>
+            <div class="leaderboard-points">{{ points.total_points }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="glass-card" style="text-align: center;">
+            <p style="color: var(--text-secondary);">No rankings yet. Be the first!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Top by Streak -->
+    <div>
+        <h2 style="margin-bottom: var(--spacing-lg);">🔥 Top by Streak</h2>
+        {% if top_by_streak %}
+        {% for streak in top_by_streak %}
+        <div class="leaderboard-item fade-in" style="animation-delay: {{ forloop.counter0|add:0.05 }}s;">
+            <div
+                class="rank {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %}">
+                {% if forloop.counter == 1 %}🥇
+                {% elif forloop.counter == 2 %}🥈
+                {% elif forloop.counter == 3 %}🥉
+                {% else %}{{ forloop.counter }}{% endif %}
+            </div>
+            <div class="avatar">{{ streak.user.username|first|upper }}</div>
+            <div class="leaderboard-info">
+                <div class="leaderboard-name">{{ streak.user.username }}</div>
+                <div class="leaderboard-stats">Best: {{ streak.longest_streak }} days</div>
+            </div>
+            <div class="leaderboard-points">{{ streak.current_streak }} 🔥</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="glass-card" style="text-align: center;">
+            <p style="color: var(--text-secondary);">No streaks yet. Start studying!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

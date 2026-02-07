@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Analytics - Student Buddy{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: var(--spacing-2xl);">
+    <h1 class="gradient-text">📊 Performance Analytics</h1>
+    <p style="color: var(--text-secondary);">Track your learning progress and identify areas for improvement</p>
+</div>
+
+<!-- Stats Overview -->
+<div class="stats-grid">
+    <div class="stat-card fade-in">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-value">{{ total_points }}</div>
+        <div class="stat-label">Total Points</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value">{{ current_streak }}</div>
+        <div class="stat-label">Day Streak</div>
+        <div style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.5rem;">
+            Best: {{ longest_streak }} days
+        </div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value">{{ total_quizzes }}</div>
+        <div class="stat-label">Quizzes Completed</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.3s;">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ concepts_completed }}</div>
+        <div class="stat-label">Concepts Mastered</div>
+    </div>
+</div>
+
+<!-- Weekly Activity -->
+<div class="glass-card" style="margin-top: var(--spacing-xl);">
+    <h3 style="margin-bottom: var(--spacing-lg);">📅 Weekly Activity</h3>
+    <div class="consistency-grid" style="grid-template-columns: repeat(7, 1fr); gap: var(--spacing-sm);">
+        {% for day in weekly_data %}
+        <div style="text-align: center;">
+            <div class="consistency-day consistency-{{ day.level }}"
+                style="width: 100%; height: 40px; margin-bottom: var(--spacing-xs);">
+                {% if day.time_spent > 0 %}{{ day.time_spent }}m{% endif %}
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ day.date }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    <div
+        style="display: flex; gap: var(--spacing-lg); margin-top: var(--spacing-lg); font-size: 0.875rem; color: var(--text-secondary);">
+        <span><span class="consistency-day consistency-high"
+                style="display: inline-block; width: 12px; height: 12px;"></span> 60+ min</span>
+        <span><span class="consistency-day consistency-medium"
+                style="display: inline-block; width: 12px; height: 12px;"></span> 30+ min</span>
+        <span><span class="consistency-day consistency-low"
+                style="display: inline-block; width: 12px; height: 12px;"></span>
+            < 30 min</span>
+                <span><span class="consistency-day consistency-none"
+                        style="display: inline-block; width: 12px; height: 12px;"></span> No activity</span>
+    </div>
+</div>
+
+<!-- Subject Performance -->
+<div style="margin-top: var(--spacing-xl);">
+    <h2 style="margin-bottom: var(--spacing-lg);">📚 Subject Performance</h2>
+
+    {% if subject_performance %}
+    <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+        {% for perf in subject_performance %}
+        <div class="glass-card" style="display: flex; align-items: center; gap: var(--spacing-xl);">
+            <div style="flex: 1;">
+                <div
+                    style="display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-sm);">
+                    <h3 style="margin: 0;">{{ perf.subject.name }}</h3>
+                    <span
+                        class="badge {% if perf.strength == 'strong' %}badge-success{% elif perf.strength == 'medium' %}badge-warning{% else %}badge-danger{% endif %}">
+                        {% if perf.strength == 'strong' %}🟢 Strong
+                        {% elif perf.strength == 'medium' %}🟡 Medium
+                        {% else %}🔴 Weak{% endif %}
+                    </span>
+                </div>
+
+                <div style="display: flex; gap: var(--spacing-xl); color: var(--text-secondary); font-size: 0.875rem;">
+                    <span>📖 {{ perf.completed }}/{{ perf.total }} concepts</span>
+                    <span>🎯 {{ perf.accuracy }}% quiz accuracy</span>
+                </div>
+
+                <div class="progress-bar" style="margin-top: var(--spacing-md);">
+                    <div class="progress-fill" style="width: {{ perf.progress }}%;"></div>
+                </div>
+            </div>
+
+            <div style="text-align: center; min-width: 80px;">
+                <div
+                    style="font-size: 2rem; font-weight: 700; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    {{ perf.progress }}%
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">Complete</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card" style="text-align: center; padding: var(--spacing-2xl);">
+        <div style="font-size: 4rem; margin-bottom: var(--spacing-lg);">📊</div>
+        <h3 style="margin-bottom: var(--spacing-md);">No Data Yet</h3>
+        <p style="color: var(--text-secondary);">Start learning to see your performance analytics!</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Study Summary -->
+<div
+    style="margin-top: var(--spacing-xl); display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg);">
+    <div class="glass-card">
+        <h3 style="margin-bottom: var(--spacing-lg);">📖 Study Progress</h3>
+        <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+            <div style="display: flex; justify-content: space-between;">
+                <span>Completed</span>
+                <span class="badge badge-success">{{ concepts_completed }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span>In Progress</span>
+                <span class="badge badge-info">{{ concepts_in_progress }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span>Needs Revision</span>
+                <span class="badge badge-warning">{{ concepts_needs_revision }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <h3 style="margin-bottom: var(--spacing-lg);">💡 Recommendations</h3>
+        <div style="display: flex; flex-direction: column; gap: var(--spacing-md); color: var(--text-secondary);">
+            {% if concepts_needs_revision > 0 %}
+            <div>🔄 You have {{ concepts_needs_revision }} concepts to revise</div>
+            {% endif %}
+            {% if current_streak < 7 %} <div>🔥 Study daily to build a longer streak!
+        </div>
+        {% endif %}
+        {% if total_quizzes < 5 %} <div>📝 Take more quizzes to test your knowledge
+    </div>
+    {% endif %}
+</div>
+</div>
+</div>
+{% endblock %}

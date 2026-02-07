@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Student Buddy{% endblock %}
+
+{% block content %}
+<!-- Welcome Header -->
+<div style="margin-bottom: var(--spacing-2xl);">
+    <h1 style="font-size: 2rem; margin-bottom: var(--spacing-sm);">
+        Welcome back, <span class="gradient-text">{{ user.username }}</span>! 👋
+    </h1>
+    <p style="color: var(--text-secondary);">Ready to continue your learning journey?</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value">{{ completed_concepts }}</div>
+        <div class="stat-label">Concepts Completed</div>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ progress_percentage }}%;"></div>
+        </div>
+        <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.5rem;">
+            {{ progress_percentage }}% of {{ total_concepts }} concepts
+        </p>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-value">{{ user_points }}</div>
+        <div class="stat-label">Total Points</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.3s;">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value pulse">{{ current_streak|default:0 }}</div>
+        <div class="stat-label">Day Streak</div>
+    </div>
+</div>
+
+<!-- Semesters -->
+<div style="margin-top: var(--spacing-2xl);">
+    <div class="card-header">
+        <h2>📖 Your Semesters</h2>
+    </div>
+
+    {% if semesters %}
+    <div class="subjects-grid">
+        {% for semester in semesters %}
+        <a href="{% url 'learning:semester_detail' semester.pk %}" class="subject-card fade-in"
+            style="animation-delay: {{ forloop.counter0|add:0.1 }}s; text-decoration: none; color: inherit;">
+            <div class="subject-image" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);">
+                🎓
+            </div>
+            <div class="subject-content">
+                <h3 class="subject-name">{{ semester.name }}</h3>
+                <div class="subject-meta">
+                    <span>📅 {{ semester.year }}</span>
+                    <span>📚 {{ semester.subjects.count }} Subjects</span>
+                </div>
+                <span class="badge {% if semester.is_active %}badge-success{% else %}badge-secondary{% endif %}">
+                    {% if semester.is_active %}Active{% else %}Archived{% endif %}
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card" style="text-align: center; padding: var(--spacing-2xl);">
+        <div style="font-size: 4rem; margin-bottom: var(--spacing-lg);">📚</div>
+        <h3 style="margin-bottom: var(--spacing-md);">No Semesters Yet</h3>
+        <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
+            Contact your administrator to add semesters and subjects.
+        </p>
+        <a href="/admin/" class="btn btn-secondary">Go to Admin Panel</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions -->
+<div style="margin-top: var(--spacing-2xl);">
+    <h2 style="margin-bottom: var(--spacing-lg);">⚡ Quick Actions</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-md);">
+        <a href="{% url 'quizzes:quiz_list' %}" class="btn btn-primary">
+            📝 Take a Quiz
+        </a>
+        <a href="{% url 'analytics:dashboard' %}" class="btn btn-secondary">
+            📊 View Analytics
+        </a>
+        <a href="{% url 'analytics:leaderboard' %}" class="btn btn-secondary">
+            🏆 Leaderboard
+        </a>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+{% if recent_progress %}
+<div style="margin-top: var(--spacing-2xl);">
+    <h2 style="margin-bottom: var(--spacing-lg);">🕐 Recent Activity</h2>
+    <div class="glass-card">
+        {% for progress in recent_progress %}
+        <div
+            style="display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-md) 0; {% if not forloop.last %}border-bottom: 1px solid var(--glass-border);{% endif %}">
+            <div style="font-size: 1.5rem;">
+                {% if progress.status == 'completed' %}✅
+                {% elif progress.status == 'in_progress' %}📖
+                {% else %}🔄{% endif %}
+            </div>
+            <div style="flex: 1;">
+                <div style="font-weight: 500;">{{ progress.concept.name }}</div>
+                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                    {{ progress.concept.unit.name }} • {{ progress.concept.unit.subject.name }}
+                </div>
+            </div>
+            <span
+                class="badge {% if progress.status == 'completed' %}badge-success{% elif progress.status == 'in_progress' %}badge-info{% else %}badge-warning{% endif %}">
+                {{ progress.get_status_display }}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

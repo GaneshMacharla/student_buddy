@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}My Stats - Student Buddy{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: var(--spacing-2xl);">
+    <h1 class="gradient-text">🎮 My Stats</h1>
+    <p style="color: var(--text-secondary);">Your gamification progress and achievements</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card fade-in">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-value">{{ total_points }}</div>
+        <div class="stat-label">Total Points</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value pulse">{{ current_streak }}</div>
+        <div class="stat-label">Day Streak</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+        <div class="stat-icon">🎖️</div>
+        <div class="stat-value">{{ badge_count }}</div>
+        <div class="stat-label">Badges Earned</div>
+    </div>
+</div>
+
+<!-- Earned Badges -->
+<div style="margin-top: var(--spacing-xl);">
+    <h2 style="margin-bottom: var(--spacing-lg);">🏆 Your Badges</h2>
+    {% if earned_badges %}
+    <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-md);">
+        {% for user_badge in earned_badges %}
+        <div class="glass-card" style="text-align: center; min-width: 150px;">
+            <div style="font-size: 3rem;">{{ user_badge.badge.icon }}</div>
+            <div style="font-weight: 600; margin-top: var(--spacing-sm);">{{ user_badge.badge.name }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                {{ user_badge.earned_at|date:"M d, Y" }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card" style="text-align: center;">
+        <p style="color: var(--text-secondary);">No badges earned yet. Keep studying!</p>
+        <a href="{% url 'gamification:badge_list' %}" class="btn btn-secondary" style="margin-top: var(--spacing-md);">
+            View All Badges
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Recent Transactions -->
+<div style="margin-top: var(--spacing-xl);">
+    <h2 style="margin-bottom: var(--spacing-lg);">📜 Recent Points</h2>
+    {% if recent_transactions %}
+    <div class="glass-card">
+        {% for transaction in recent_transactions %}
+        <div
+            style="display: flex; justify-content: space-between; padding: var(--spacing-md) 0; {% if not forloop.last %}border-bottom: 1px solid var(--glass-border);{% endif %}">
+            <div>
+                <div style="font-weight: 500;">{{ transaction.reason }}</div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                    {{ transaction.created_at|date:"M d, Y H:i" }}
+                </div>
+            </div>
+            <div
+                style="font-weight: 700; color: {% if transaction.points > 0 %}var(--success){% else %}var(--danger){% endif %};">
+                {% if transaction.points > 0 %}+{% endif %}{{ transaction.points }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card" style="text-align: center;">
+        <p style="color: var(--text-secondary);">No point transactions yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

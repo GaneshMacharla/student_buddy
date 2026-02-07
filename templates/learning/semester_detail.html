@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ semester.name }} - Student Buddy{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div style="margin-bottom: var(--spacing-lg); color: var(--text-secondary);">
+    <a href="{% url 'learning:dashboard' %}">Dashboard</a> /
+    <span style="color: var(--text-primary);">{{ semester.name }}</span>
+</div>
+
+<div style="margin-bottom: var(--spacing-2xl);">
+    <h1 class="gradient-text">{{ semester.name }}</h1>
+    <p style="color: var(--text-secondary);">{{ semester.year }} • {{ subjects.count }} Subjects</p>
+</div>
+
+{% if subjects %}
+<div class="subjects-grid">
+    {% for subject in subjects %}
+    <a href="{% url 'learning:subject_detail' subject.pk %}" class="subject-card fade-in"
+        style="animation-delay: {{ forloop.counter0|add:0.1 }}s; text-decoration: none; color: inherit;">
+        <div class="subject-image"
+            style="background: linear-gradient(135deg, hsl({{ forloop.counter0|add:240 }}, 70%, 50%) 0%, hsl({{ forloop.counter0|add:280 }}, 70%, 50%) 100%);">
+            📘
+        </div>
+        <div class="subject-content">
+            <h3 class="subject-name">{{ subject.name }}</h3>
+            {% if subject.code %}
+            <span class="badge badge-info" style="margin-bottom: var(--spacing-sm);">{{ subject.code }}</span>
+            {% endif %}
+            <div class="subject-meta">
+                <span>📚 {{ subject.unit_count }} Units</span>
+                <span>⭐ {{ subject.credits }} Credits</span>
+            </div>
+            {% if subject.description %}
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: var(--spacing-sm);">
+                {{ subject.description|truncatewords:15 }}
+            </p>
+            {% endif %}
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align: center; padding: var(--spacing-2xl);">
+    <div style="font-size: 4rem; margin-bottom: var(--spacing-lg);">📚</div>
+    <h3 style="margin-bottom: var(--spacing-md);">No Subjects Yet</h3>
+    <p style="color: var(--text-secondary);">
+        Subjects will appear here once added by the administrator.
+    </p>
+</div>
+{% endif %}
+{% endblock %}
